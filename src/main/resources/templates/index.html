@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cartão de Transporte</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header>
+    <h1>🚌 Cartão de Transporte</h1>
+    <p>Tarifa atual: <strong th:text="|R$ ${#numbers.formatDecimal(tarifa, 1, 'POINT', 2, 'COMMA')}|">R$ 4,50</strong></p>
+</header>
+
+<main>
+    <!-- Mensagens de sucesso ou erro -->
+    <div class="alerta sucesso" th:if="${sucesso}" th:text="${sucesso}"></div>
+    <div class="alerta erro" th:if="${erro}" th:text="${erro}"></div>
+
+    <!-- Cadastro de cartão -->
+    <section class="card">
+        <h2>Novo cartão</h2>
+        <form th:action="@{/cartoes}" th:object="${form}" method="post" class="form-cadastro">
+            <label>
+                Número do cartão
+                <input type="number" th:field="*{numero}" min="1" placeholder="Ex.: 1001">
+                <span class="campo-erro" th:if="${#fields.hasErrors('numero')}" th:errors="*{numero}"></span>
+            </label>
+            <label>
+                Nome do passageiro
+                <input type="text" th:field="*{passageiro}" placeholder="Ex.: Maria Silva">
+                <span class="campo-erro" th:if="${#fields.hasErrors('passageiro')}" th:errors="*{passageiro}"></span>
+            </label>
+            <label>
+                Recarga inicial (opcional)
+                <input type="number" th:field="*{recargaInicial}" min="0" step="0.01" placeholder="0,00">
+                <span class="campo-erro" th:if="${#fields.hasErrors('recargaInicial')}" th:errors="*{recargaInicial}"></span>
+            </label>
+            <button type="submit" class="btn primario">Criar cartão</button>
+        </form>
+    </section>
+
+    <!-- Lista de cartões -->
+    <section class="card">
+        <h2>Cartões cadastrados</h2>
+
+        <p class="vazio" th:if="${#lists.isEmpty(cartoes)}">Nenhum cartão cadastrado ainda.</p>
+
+        <table th:unless="${#lists.isEmpty(cartoes)}">
+            <thead>
+            <tr>
+                <th>Número</th>
+                <th>Passageiro</th>
+                <th>Saldo</th>
+                <th>Recarga</th>
+                <th>Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${cartoes}">
+                <td th:text="${c.numero}">1001</td>
+                <td th:text="${c.passageiro}">Maria</td>
+                <td th:classappend="${c.saldo < tarifa} ? 'saldo-baixo'"
+                    th:text="|R$ ${#numbers.formatDecimal(c.saldo, 1, 'POINT', 2, 'COMMA')}|">R$ 0,00</td>
+                <td>
+                    <form th:action="@{/cartoes/{id}/recarga(id=${c.id})}" method="post" class="form-inline">
+                        <input type="number" name="valor" min="0.01" step="0.01" placeholder="Valor" required>
+                        <button type="submit" class="btn">Recarregar</button>
+                    </form>
+                </td>
+                <td class="acoes">
+                    <form th:action="@{/cartoes/{id}/passagem(id=${c.id})}" method="post">
+                        <button type="submit" class="btn primario">Passar na catraca</button>
+                    </form>
+                    <form th:action="@{/cartoes/{id}/excluir(id=${c.id})}" method="post"
+                          onsubmit="return confirm('Excluir este cartão?');">
+                        <button type="submit" class="btn perigo">Excluir</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>
